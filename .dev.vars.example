@@ -1,0 +1,11 @@
+GOOGLE_OAUTH_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_OAUTH_CLIENT_SECRET=your-google-oauth-client-secret
+COOKIE_ENCRYPTION_KEY=generate-a-random-32-byte-secret
+GOOGLE_ADS_DEVELOPER_TOKEN=your-developer-token
+GOOGLE_ADS_CLIENT_ID=your-google-ads-oauth-client-id
+GOOGLE_ADS_CLIENT_SECRET=your-google-ads-oauth-client-secret
+GOOGLE_ADS_REFRESH_TOKEN=your-refresh-token
+GOOGLE_ADS_LOGIN_CUSTOMER_ID=1234567890
+GOOGLE_ADS_API_VERSION=v25
+ALLOWED_GOOGLE_EMAILS=you@example.com
+ACCOUNTS_JSON={"Conta exemplo":"123-456-7890"}

@@ -1,0 +1,25 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "google-ads-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-13",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
+	"kv_namespaces": [
+		{
+			"binding": "OAUTH_KV",
+			"id": "0c95ed901d9742dfa73fe44c2ba4ba3d",
+			"remote": true
+		}
+	],
+	"vars": {
+		"GOOGLE_ADS_API_VERSION": "v25",
+		"ALLOWED_GOOGLE_EMAILS": "phwtsp@gmail.com"
+	}
+}
