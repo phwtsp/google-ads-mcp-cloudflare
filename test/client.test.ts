@@ -12,6 +12,23 @@ const env = {
 } as Env;
 
 describe("GoogleAdsClient", () => {
+  it("preserves the Cloudflare runtime this reference when calling fetch", async () => {
+    const runtimeFetch = vi.fn(async function (this: typeof globalThis) {
+      if (this !== globalThis) throw new TypeError("Illegal invocation");
+      return runtimeFetch.mock.calls.length === 1
+        ? Response.json({ access_token: "access-token", expires_in: 3600 })
+        : Response.json({ results: [{ campaign: { id: "1" } }] });
+    });
+    vi.stubGlobal("fetch", runtimeFetch);
+    try {
+      const result = await new GoogleAdsClient(env).search("9876543210", "SELECT campaign.id FROM campaign", 10);
+      expect(result.rows).toHaveLength(1);
+      expect(runtimeFetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("refreshes OAuth and calls the paged REST search endpoint", async () => {
     const fetcher = vi.fn()
       .mockResolvedValueOnce(Response.json({ access_token: "access-token", expires_in: 3600 }))

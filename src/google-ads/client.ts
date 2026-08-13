@@ -9,8 +9,11 @@ const GOOGLE_ADS_BASE_URL = "https://googleads.googleapis.com";
 export class GoogleAdsClient {
   private accessToken?: string;
   private accessTokenExpiresAt = 0;
+  private readonly fetcher: typeof fetch;
 
-  constructor(private readonly env: Env, private readonly fetcher: typeof fetch = fetch) {}
+  constructor(private readonly env: Env, fetcher: typeof fetch = globalThis.fetch) {
+    this.fetcher = fetcher.bind(globalThis);
+  }
 
   async search(customerId: string, query: string, maxRows = 500): Promise<{ rows: GoogleAdsRow[]; truncated: boolean }> {
     if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 5_000) {
