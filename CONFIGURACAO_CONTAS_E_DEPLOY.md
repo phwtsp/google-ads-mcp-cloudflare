@@ -60,10 +60,8 @@ O aviso `REPLACE_WITH_KV_NAMESPACE_ID` é esperado neste momento. Ele será reso
 ### O que fazer
 
 1. Entre com uma conta Google administrativa.
-2. No seletor de projetos do topo, selecione o projeto que já contém a configuração da Google Ads API ou crie um projeto novo.
-3. Anote o nome e o ID do projeto para referência.
-
-   <table style="min-width: 300px;"><colgroup><col style="min-width: 100px;"><col style="min-width: 100px;"><col style="min-width: 100px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p><a target="_blank" rel="noopener noreferrer nofollow" class="cfc-purview-picker-list-name-link ng-star-inserted" href="https://console.cloud.google.com/apis/api/googleads.googleapis.com/credentials?authuser=0&amp;project=gen-lang-client-0054814290&amp;folder=&amp;organizationId="><u>Agents</u></a></p></td><td colspan="1" rowspan="1"><p>Projeto</p></td><td colspan="1" rowspan="1"><p>gen-lang-client-0054814290</p></td></tr></tbody></table>
+2. No seletor de projetos do topo, selecione **o mesmo projeto que gerou o cliente OAuth usado em `GOOGLE_ADS_CLIENT_ID`**. Ativar a API em outro projeto não libera as consultas desse cliente.
+3. Anote o nome, o ID e o número do projeto para referência. O número normalmente aparece no início do Client ID OAuth, antes do primeiro hífen.
 4. Acesse **APIs e serviços → Biblioteca**.
 5. Procure por **Google Ads API**.
 6. Clique em **Ativar**.
@@ -614,6 +612,18 @@ Um ou mais Secrets obrigatórios estão ausentes. A resposta lista os nomes exat
 ### `DEVELOPER_TOKEN_NOT_APPROVED`
 
 O Developer Token ainda não está aprovado para o nível de conta consultado. Verifique a Central da API no Google Ads.
+
+### `GOOGLE_ADS_API_DISABLED` ou `PERMISSION_DENIED`
+
+A Google Ads API está desativada no projeto que emitiu o cliente OAuth usado pelo Worker. A autenticação e `google_ads_list_accounts` podem funcionar mesmo assim, porque essa ferramenta apenas lê a configuração local; os relatórios falharão ao chamar a API.
+
+1. Identifique o número do projeto no erro retornado pelo MCP ou no início de `GOOGLE_ADS_CLIENT_ID`.
+2. Abra `https://console.cloud.google.com/apis/library/googleads.googleapis.com?project=NUMERO_DO_PROJETO`, substituindo o número.
+3. Clique em **Ativar**.
+4. Aguarde alguns minutos para a propagação.
+5. No Claude, teste primeiro `google_ads_account_report` com `LAST_7_DAYS`.
+
+Não basta ativar a Google Ads API em outro projeto Google Cloud.
 
 ### `USER_PERMISSION_DENIED`
 

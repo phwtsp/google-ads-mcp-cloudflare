@@ -55,6 +55,7 @@ O endpoint MCP é `/mcp`. `/health` verifica o processo e `/ready` informa se os
 - Node.js 22 ou superior e pnpm.
 - Conta Cloudflare com Workers e KV.
 - Developer Token aprovado para a Google Ads API.
+- Google Ads API ativada no mesmo projeto Google Cloud que emitiu o cliente OAuth usado por `GOOGLE_ADS_CLIENT_ID`.
 - OAuth Client ID, Client Secret e Refresh Token com o escopo `https://www.googleapis.com/auth/adwords`.
 - Um OAuth Web Client para autenticar as pessoas que poderão conectar o MCP ao Claude.
 

@@ -268,6 +268,7 @@ function tool<TArgs extends Record<string, unknown>, TResult>(
       const payload = error instanceof AppError
         ? { code: error.code, message: error.message, details: error.details }
         : { code: "INTERNAL_ERROR", message: errorMessage(error) };
+      console.error(JSON.stringify({ event: "google_ads_tool_error", code: payload.code, message: payload.message }));
       return { content: [{ type: "text", text: JSON.stringify(payload) }], isError: true };
     }
   };

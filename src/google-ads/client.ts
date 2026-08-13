@@ -5,7 +5,6 @@ import type { GoogleAdsRow, GoogleAdsSearchResponse, GoogleTokenResponse } from 
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_ADS_BASE_URL = "https://googleads.googleapis.com";
-const MAX_PAGE_SIZE = 10_000;
 
 export class GoogleAdsClient {
   private accessToken?: string;
@@ -20,7 +19,7 @@ export class GoogleAdsClient {
     const rows: GoogleAdsRow[] = [];
     let pageToken: string | undefined;
     do {
-      const page = await this.searchPage(customerId, query, Math.min(MAX_PAGE_SIZE, maxRows - rows.length), pageToken);
+      const page = await this.searchPage(customerId, query, pageToken);
       rows.push(...(page.results || []));
       pageToken = page.nextPageToken;
     } while (pageToken && rows.length < maxRows);
@@ -45,11 +44,11 @@ export class GoogleAdsClient {
     return this.parseResponse<T>(response, customerId);
   }
 
-  private async searchPage(customerId: string, query: string, pageSize: number, pageToken?: string): Promise<GoogleAdsSearchResponse> {
+  private async searchPage(customerId: string, query: string, pageToken?: string): Promise<GoogleAdsSearchResponse> {
     const cleanId = normalizeCustomerId(customerId);
     return this.request<GoogleAdsSearchResponse>(
       `customers/${cleanId}/googleAds:search`,
-      { query, pageSize, ...(pageToken ? { pageToken } : {}) },
+      { query, ...(pageToken ? { pageToken } : {}) },
       cleanId,
     );
   }
@@ -86,11 +85,25 @@ export class GoogleAdsClient {
     const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) {
       const upstreamError = payload.error as { message?: string; status?: string; details?: unknown } | undefined;
+      const upstreamMessage = upstreamError?.message || `Google Ads API retornou HTTP ${response.status}.`;
+      const projectNumber = upstreamMessage.match(/project\s+(\d+)/i)?.[1];
+      const apiDisabled = response.status === 403
+        && /has not been used|disabled|SERVICE_DISABLED/i.test(`${upstreamMessage} ${JSON.stringify(upstreamError?.details || "")}`);
       throw new AppError(
-        upstreamError?.status || "GOOGLE_ADS_API_ERROR",
-        upstreamError?.message || `Google Ads API retornou HTTP ${response.status}.`,
+        apiDisabled ? "GOOGLE_ADS_API_DISABLED" : upstreamError?.status || "GOOGLE_ADS_API_ERROR",
+        apiDisabled
+          ? "A Google Ads API está desativada no projeto Google Cloud associado ao OAuth. Ative googleads.googleapis.com nesse mesmo projeto e tente novamente."
+          : upstreamMessage,
         502,
-        { requestId, customerId, upstream: upstreamError?.details },
+        {
+          requestId,
+          customerId,
+          upstreamStatus: upstreamError?.status,
+          ...(projectNumber ? {
+            projectNumber,
+            activationUrl: `https://console.cloud.google.com/apis/library/googleads.googleapis.com?project=${projectNumber}`,
+          } : {}),
+        },
       );
     }
     return payload as T;
