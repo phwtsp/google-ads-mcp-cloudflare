@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "google-ads-mcp-local"
+version = "1.0.0"
+description = "Servidor MCP local em Python para Google Ads (Streamable HTTP / Tailscale / stdio), espelhando o Worker Cloudflare."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.0.0,<3.0.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.7.0",
+    "uvicorn>=0.30.0",
+    "starlette>=0.40.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+google-ads-mcp = "google_ads_mcp.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["google_ads_mcp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["python"]

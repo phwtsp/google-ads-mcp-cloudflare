@@ -178,3 +178,43 @@ pnpm typecheck
 pnpm test
 pnpm exec wrangler deploy --dry-run
 ```
+
+## Execução local em Python (Tailscale)
+
+Além do Worker no Cloudflare, o projeto inclui uma implementação local equivalente em Python (`python/google_ads_mcp`) expondo as mesmas 14 ferramentas via **Streamable HTTP** (`/mcp`), **SSE** (`/sse`) ou `stdio`.
+
+### Configuração e inicialização
+
+O servidor Python carrega automaticamente as credenciais do arquivo `.dev.vars` (e opcionalmente `.env` para overrides locais, sem sobrescrever variáveis já exportadas no shell).
+
+```bash
+# Validar configuração e token OAuth do Google Ads
+./run_local_mcp.sh --check-credentials
+
+# Subir servidor Streamable HTTP acessível na rede Tailscale (0.0.0.0:8000/mcp)
+./run_local_mcp.sh
+```
+
+Opções via variáveis de ambiente (`.env` ou shell) ou CLI:
+
+- `MCP_HOST` (padrão `0.0.0.0`) e `MCP_PORT` (padrão `8000`).
+- `MCP_PATH` (padrão `/mcp`) e `MCP_TRANSPORT` (`streamable-http`, `sse` ou `stdio`).
+- `MCP_API_KEY`: opcional; quando definida, exige `Authorization: Bearer <chave>` em `/mcp` e `/sse`, mantendo `/`, `/health` e `/ready` abertos.
+- `MCP_ALLOWED_HOSTS`: opcional; lista separada por vírgula caso queira restringir o header `Host`.
+
+### Conectar via Tailscale
+
+1. Conecte o Tailscale neste Mac (`Tailscale` app ou `tailscale up`).
+2. **Acesso direto na tailnet (HTTP)**:
+   - URL MCP: `http://<IP-TAILSCALE>:8000/mcp`
+3. **Acesso HTTPS na tailnet (recomendado para clientes que exigem HTTPS)**:
+   ```bash
+   tailscale serve --bg 8000
+   ```
+   - URL MCP: `https://<sua-maquina>.<seu-tailnet>.ts.net/mcp`
+
+### Testes Python
+
+```bash
+.venv/bin/pytest -v
+```

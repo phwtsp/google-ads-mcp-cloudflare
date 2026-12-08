@@ -47,7 +47,19 @@ const maxRowsSchema = z.int().min(1).max(5_000).default(500);
 const campaignIdSchema = z.string().regex(/^\d+$/).optional();
 
 export function createGoogleAdsMcpServer(env: Env): McpServer {
-  const server = new McpServer({ name: "Google Ads Analytics", version: "1.0.0" });
+  const server = new McpServer({
+    name: "Google Ads Analytics",
+    title: "Google Ads",
+    version: "1.0.0",
+    description: "Relatórios e análises de desempenho do Google Ads.",
+    icons: [
+      {
+        src: "https://pub-fa056e132d36483f957dc9040fc807dc.r2.dev/GoogleAdsLogoTransparent.png",
+        mimeType: "image/png",
+        sizes: ["400x400"],
+      },
+    ],
+  });
 
   server.registerTool(
     "google_ads_list_accounts",

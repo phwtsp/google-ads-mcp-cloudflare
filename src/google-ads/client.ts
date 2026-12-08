@@ -90,6 +90,9 @@ export class GoogleAdsClient {
       const upstreamError = payload.error as { message?: string; status?: string; details?: unknown } | undefined;
       const upstreamMessage = upstreamError?.message || `Google Ads API retornou HTTP ${response.status}.`;
       const projectNumber = upstreamMessage.match(/project\s+(\d+)/i)?.[1];
+      const googleAdsErrors = (Array.isArray(upstreamError?.details) ? upstreamError.details : [])
+        .flatMap((detail) => ((detail as { errors?: unknown[] })?.errors ?? []) as { errorCode?: unknown; message?: string }[])
+        .map((error) => ({ errorCode: error.errorCode, message: error.message }));
       const apiDisabled = response.status === 403
         && /has not been used|disabled|SERVICE_DISABLED/i.test(`${upstreamMessage} ${JSON.stringify(upstreamError?.details || "")}`);
       throw new AppError(
@@ -102,6 +105,7 @@ export class GoogleAdsClient {
           requestId,
           customerId,
           upstreamStatus: upstreamError?.status,
+          ...(googleAdsErrors.length ? { googleAdsErrors } : {}),
           ...(projectNumber ? {
             projectNumber,
             activationUrl: `https://console.cloud.google.com/apis/library/googleads.googleapis.com?project=${projectNumber}`,
